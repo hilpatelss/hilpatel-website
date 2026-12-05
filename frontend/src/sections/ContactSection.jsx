@@ -3,20 +3,10 @@
  * Contact & Inquiry Section (ContactSection.jsx)
  * ==============================================================================
  *
- * WHAT IS THIS SECTION?
- * This is where visitors, recruiters, and hiring managers can reach out to Hil Patel.
- *
- * WHAT FEATURES DOES IT HAVE?
- * 1. Direct Contact Details (Left Column):
- *    - Clickable email link (`hilpatelss@gmail.com`)
- *    - LinkedIn and GitHub profile links
- *    - Career status badge ("Open to entry-level roles")
- * 2. Interactive Message Form (Right Column):
- *    - Form fields for Name, Email, and Message
- *    - Invisible "Honeypot" anti-spam trap (catches automated spam bots without
- *      frustrating humans with puzzle CAPTCHAs!)
- *    - Live submission states: disables the button while sending, and displays
- *      friendly confirmation or error feedback.
+ * 100% frontend-only contact section:
+ * - Direct mailto link and social media links from portfolioData.js
+ * - Email draft composer form that opens the visitor's default email client
+ *   via `mailto:` (never silently discards submissions).
  */
 import React, { useState } from 'react';
 import {
@@ -27,55 +17,41 @@ import {
   ArrowRight,
   ExternalLink,
 } from 'lucide-react';
-import { api } from '../services/api';
+import portfolioData from '../data/portfolioData';
 
-export function ContactSection({ site, sectionConfig }) {
-  // Form input field state (name, email, message, and the secret honeypot 'website')
-  const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
-  // Form submission status: 'idle' | 'sending' | 'success' | 'error'
-  const [formState, setFormState] = useState('idle');
-  // Error message text if submission fails
-  const [errorMessage, setErrorMessage] = useState('');
+export function ContactSection() {
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [mailtoOpened, setMailtoOpened] = useState(false);
 
-  // Configurable headings from Django CMS
-  const indexLabel = sectionConfig?.index_label || "07 / CONTACT";
-  const titleLine1 = sectionConfig?.title_line1 || "Have a role or";
-  const titleLine2 = sectionConfig?.title_line2 || "project in mind";
+  const contact = portfolioData?.contact || {};
+  const socialLinks = portfolioData?.socialLinks || [];
 
-  /**
-   * Handles contact form submission when the user clicks "Send message".
-   */
-  async function handleSubmit(e) {
-    e.preventDefault(); // Prevents the browser from reloading the page
-    setFormState('sending');
-    setErrorMessage('');
+  const email = contact.email || 'hilpatelss@gmail.com';
+  const indexLabel = contact.indexLabel || '07 / CONTACT';
+  const titleLine1 = contact.titleLine1 || 'Have a role or';
+  const titleLine2 = contact.titleLine2 || 'project in mind';
 
-    try {
-      // Send the inquiry to the Django backend
-      await api.submitContact(form);
-      // Show success message and clear the form fields
-      setFormState('success');
-      setForm({ name: '', email: '', message: '', website: '' });
-    } catch (err) {
-      // If an error occurred, extract any validation details sent by Django
-      setFormState('error');
-      if (err.data?.details) {
-        const detailsList = Object.entries(err.data.details)
-          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
-          .join(', ');
-        setErrorMessage(detailsList);
-      } else if (err.data?.error) {
-        setErrorMessage(err.data.error);
-      } else {
-        setErrorMessage('The contact service could not be reached. Please email directly or try again later.');
-      }
-    }
+  const linkedin = socialLinks.find((s) => s.id === 'linkedin' || s.name?.toLowerCase() === 'linkedin');
+  const github = socialLinks.find((s) => s.id === 'github' || s.name?.toLowerCase() === 'github');
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const subject = `${contact.mailtoSubjectPrefix || 'Portfolio Inquiry from'} ${form.name.trim()}`;
+    const body = [
+      `Name: ${form.name.trim()}`,
+      `Email: ${form.email.trim()}`,
+      '',
+      form.message.trim(),
+    ].join('\n');
+
+    const mailtoUrl = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
+    setMailtoOpened(true);
   }
 
   return (
     <section className="contact-section" id="contact">
       <div className="section-wrap contact-layout">
-        {/* Left Column: Direct email & Social profile links */}
         <div className="contact-copy reveal">
           <span className="section-index">{indexLabel}</span>
           <h2>
@@ -85,57 +61,40 @@ export function ContactSection({ site, sectionConfig }) {
             <span className="accent-dot">?</span>
           </h2>
 
-          <p>{site?.contact_pitch}</p>
+          <p>
+            {contact.pitch ||
+              "I'm interested in entry-level Data Analyst opportunities and conversations about analytics, dashboards, and data-driven problem solving."}
+          </p>
 
-          {site?.email && (
-            <a className="contact-email" href={`mailto:${site.email}`}>
-              {site.email} <ExternalLink size={14} />
+          {email && (
+            <a className="contact-email" href={`mailto:${email}`}>
+              {email} <ExternalLink size={14} />
             </a>
           )}
 
           <div className="contact-socials">
-            {site?.linkedin_url && (
-              <a href={site.linkedin_url} target="_blank" rel="noreferrer">
-                <Linkedin size={18} /> LinkedIn
+            {linkedin?.url && (
+              <a href={linkedin.url} target="_blank" rel="noreferrer">
+                <Linkedin size={18} /> {linkedin.name || 'LinkedIn'}
               </a>
             )}
-            {site?.github_url && (
-              <a href={site.github_url} target="_blank" rel="noreferrer">
-                <Github size={18} /> GitHub
+            {github?.url && (
+              <a href={github.url} target="_blank" rel="noreferrer">
+                <Github size={18} /> {github.name || 'GitHub'}
               </a>
             )}
             <span>
-              <BriefcaseBusiness size={18} /> {site?.contact_availability_status || 'Open to entry-level roles'}
+              <BriefcaseBusiness size={18} /> {contact.availabilityStatus || 'Open to entry-level roles'}
             </span>
           </div>
         </div>
 
-        {/* Right Column: Contact Inquiry Form */}
         <form className="contact-form reveal" onSubmit={handleSubmit}>
           <div className="form-title">
-            <span>LET'S START A CONVERSATION</span>
+            <span>LET&apos;S START A CONVERSATION</span>
             <Send size={18} />
           </div>
 
-          {/* 
-            ANTI-SPAM HONEYPOT TRAP:
-            This input is hidden from human visitors with display:none.
-            Automated spam bots fill in every field they see. If this field contains
-            any value when received by Django, the server knows it's a bot and drops it!
-          */}
-          <div style={{ display: 'none' }} aria-hidden="true">
-            <label htmlFor="hp_website">Leave this field blank</label>
-            <input
-              id="hp_website"
-              name="website"
-              tabIndex="-1"
-              autoComplete="off"
-              value={form.website}
-              onChange={(e) => setForm({ ...form, website: e.target.value })}
-            />
-          </div>
-
-          {/* Name Field */}
           <label>
             Your name
             <input
@@ -143,26 +102,28 @@ export function ContactSection({ site, sectionConfig }) {
               minLength={2}
               maxLength={120}
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => {
+                setMailtoOpened(false);
+                setForm({ ...form, name: e.target.value });
+              }}
               placeholder="Name"
-              disabled={formState === 'sending'}
             />
           </label>
 
-          {/* Email Field */}
           <label>
             Email address
             <input
               required
               type="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => {
+                setMailtoOpened(false);
+                setForm({ ...form, email: e.target.value });
+              }}
               placeholder="you@example.com"
-              disabled={formState === 'sending'}
             />
           </label>
 
-          {/* Message Textarea */}
           <label>
             Message
             <textarea
@@ -171,40 +132,27 @@ export function ContactSection({ site, sectionConfig }) {
               maxLength={4000}
               rows={4}
               value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              onChange={(e) => {
+                setMailtoOpened(false);
+                setForm({ ...form, message: e.target.value });
+              }}
               placeholder="What would you like to discuss?"
-              disabled={formState === 'sending'}
             />
           </label>
 
-          {/* Submit Button */}
-          <button
-            className="button button-primary form-submit"
-            type="submit"
-            disabled={formState === 'sending'}
-          >
-            {formState === 'sending' ? 'Sending…' : 'Send message'}{' '}
-            <ArrowRight size={16} />
+          <button className="button button-primary form-submit" type="submit">
+            Send via email app <ArrowRight size={16} />
           </button>
 
-          {/* Confirmation Alert on Success */}
-          {formState === 'success' && (
-            <p className="form-feedback success">
-              Message sent successfully! Thanks for reaching out.
-            </p>
-          )}
+          <p className="form-feedback form-note">
+            Submitting opens your default email app addressed to{' '}
+            <a href={`mailto:${email}`}>{email}</a> — no backend server required.
+          </p>
 
-          {/* Error Notice on Failure */}
-          {formState === 'error' && (
-            <p className="form-feedback error">
-              {errorMessage || (
-                <>
-                  The contact API is not reachable yet. Please email{' '}
-                  <a href={`mailto:${site?.email || 'hilpatelss@gmail.com'}`}>
-                    {site?.email || 'hilpatelss@gmail.com'}
-                  </a>.
-                </>
-              )}
+          {mailtoOpened && (
+            <p className="form-feedback success" role="status">
+              Your email client should open with a pre-filled draft. If it did not open, please email{' '}
+              <a href={`mailto:${email}`}>{email}</a> directly.
             </p>
           )}
         </form>
@@ -212,5 +160,3 @@ export function ContactSection({ site, sectionConfig }) {
     </section>
   );
 }
-
-

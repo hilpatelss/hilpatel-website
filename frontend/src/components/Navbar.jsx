@@ -3,105 +3,85 @@
  * Website Header & Navigation Bar (Navbar.jsx)
  * ==============================================================================
  *
- * WHAT IS THIS COMPONENT?
- * This is the fixed top bar that stays at the top of the browser as you scroll.
- * 
- * WHAT FEATURES DOES IT INCLUDE?
- * 1. Brand Logo: The "H." monogram and "HIL PATEL / PORTFOLIO 2026" title.
- * 2. Navigation Links: Dynamic links to sections (About, Projects, Skills, etc.).
- * 3. Mobile Hamburger Menu: On small phone screens, collapses the links into an
- *    expandable slide-out menu.
- * 4. Theme Switcher Button: Lets visitors instantly flip between Dark Mode and Light Mode.
- * 5. Direct Resume Button: Opens Hil Patel's latest PDF resume in a new browser tab.
+ * Fixed top bar with brand logo, dynamic navigation links from portfolioData.js,
+ * mobile drawer toggle, Dark/Light theme switcher, and Resume button.
  */
 import React, { useState } from 'react';
 import { Download, Sun, Moon, Menu, X, ArrowDownRight } from 'lucide-react';
+import portfolioData from '../data/portfolioData';
+import { useTheme } from '../context/ThemeContext';
 
-export function Navbar({ site, navigation, theme, onToggleTheme }) {
-  // State to track whether the mobile menu dropdown is open or closed
+export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
-  // If the backend provided custom navigation items, use them; otherwise use standard defaults
-  const navItems = navigation?.length > 0 ? navigation : [
-    { label: "About", url: "#about" },
-    { label: "Projects", url: "#projects" },
-    { label: "Skills", url: "#skills" },
-    { label: "Education", url: "#education" },
-    { label: "Certifications", url: "#certifications" },
-  ];
-
-  // Resume PDF URL: Prioritizes admin-configured links from Django, falling back to local /resume.pdf
-  const resumeUrl = site?.resume_download_url || site?.resume_url || site?.hero_secondary_button_url || "/resume.pdf";
+  const profile = portfolioData?.profile || {};
+  const navItems = portfolioData?.navigation || [];
+  const showResume = portfolioData?.settings?.showResume !== false;
+  const resumeUrl = profile.resume || '/resume.pdf';
+  const ownerName = profile.name || 'Hil Patel';
 
   return (
     <header className="topbar">
-      {/* Brand logo that scrolls back to the top when clicked */}
-      <a className="brand" href="#home" aria-label={`${site?.owner_name || 'Hil Patel'} home`}>
+      <a className="brand" href="#home" aria-label={`${ownerName} home`}>
         <span className="brand-mark">
-          {site?.brand_mark_initial || 'H'}<span>{site?.brand_mark_accent || '.'}</span>
+          {profile.brandMarkInitial || 'H'}
+          <span>{profile.brandMarkAccent || '.'}</span>
         </span>
         <span className="brand-name">
-          {(site?.owner_name || 'HIL PATEL').toUpperCase()} <small>PORTFOLIO / 2026</small>
+          {ownerName.toUpperCase()} <small>PORTFOLIO / 2026</small>
         </span>
       </a>
 
-      {/* Main navigation links list (collapses on mobile when menuOpen is false) */}
-      <nav className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
+      <nav className={`nav-links ${menuOpen ? 'nav-open' : ''}`}>
         {navItems.map((item) => (
           <a
             key={item.label}
             href={item.url}
-            target={item.is_external ? "_blank" : undefined}
-            rel={item.is_external ? "noreferrer" : undefined}
-            onClick={() => setMenuOpen(false)} // Closes mobile menu when a link is clicked
+            target={item.isExternal ? '_blank' : undefined}
+            rel={item.isExternal ? 'noreferrer' : undefined}
+            onClick={() => setMenuOpen(false)}
           >
             {item.label}
           </a>
         ))}
-        {/* Contact quick jump button */}
         <a
           className="nav-contact"
           href="#contact"
           onClick={() => setMenuOpen(false)}
         >
-          Let's talk <ArrowDownRight size={15} />
+          Let&apos;s talk <ArrowDownRight size={15} />
         </a>
       </nav>
 
-      {/* Action buttons on the right side: Theme toggle, Resume, and Mobile hamburger button */}
       <div className="top-actions">
-        {/* Dark / Light Mode Switcher */}
         <button
           type="button"
           className="theme-toggle"
-          onClick={onToggleTheme}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onToggleTheme();
-            }
-          }}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
         >
-          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
 
-        {/* View / Download Resume Button */}
-        <a
-          className="resume-small"
-          href={resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Resume <Download size={14} />
-        </a>
+        {showResume && (
+          <a
+            className="resume-small"
+            href={resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Resume <Download size={14} />
+          </a>
+        )}
 
-        {/* Mobile Hamburger Menu Toggle Button */}
         <button
+          type="button"
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
@@ -109,5 +89,3 @@ export function Navbar({ site, navigation, theme, onToggleTheme }) {
     </header>
   );
 }
-
-

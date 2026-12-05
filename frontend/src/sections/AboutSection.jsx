@@ -2,21 +2,6 @@
  * ==============================================================================
  * About Section Component (AboutSection.jsx)
  * ==============================================================================
- *
- * WHAT IS THIS SECTION?
- * This section tells the visitor who Hil Patel is in greater depth.
- * It explains his analytical philosophy: "Curious by nature. Analytical by design."
- *
- * WHAT DOES IT DISPLAY?
- * 1. Narrative Bio: Explains his focus on data cleaning, exploratory analysis,
- *    and transforming messy datasets into practical business decisions.
- * 2. Social Action Links: Direct links to LinkedIn profile, GitHub repository,
- *    and a mailto link to start an email conversation.
- * 3. Quick Stats Grid: 4 interactive summary cards highlighting key milestones:
- *    - Featured projects count (e.g. 03)
- *    - Tool categories (e.g. 05+)
- *    - Certifications count
- *    - An accented card showcasing his core mission with an icon.
  */
 import React from 'react';
 import {
@@ -38,14 +23,22 @@ import {
   Code2,
   Briefcase,
 } from 'lucide-react';
+import portfolioData from '../data/portfolioData';
 
-export function AboutSection({ site, stats, sectionConfig }) {
-  // Configurable headings from Django CMS
-  const indexLabel = sectionConfig?.index_label || "01 / ABOUT";
-  const titleLine1 = sectionConfig?.title_line1 || "Curious by nature.";
-  const titleLine2 = sectionConfig?.title_line2 || "Analytical by design.";
+export function AboutSection() {
+  const about = portfolioData?.about || {};
+  const profile = portfolioData?.profile || {};
+  const socialLinks = portfolioData?.socialLinks || [];
+  const email = portfolioData?.contact?.email || '';
+  const stats = about.stats || [];
 
-  // Helper function to pick the right Lucide icon for cards that display a symbol instead of a number
+  const indexLabel = about.indexLabel || '01 / ABOUT';
+  const titleLine1 = about.titleLine1 || 'Curious by nature.';
+  const titleLine2 = about.titleLine2 || 'Analytical by design.';
+
+  const linkedin = socialLinks.find((s) => s.id === 'linkedin' || s.name?.toLowerCase() === 'linkedin');
+  const github = socialLinks.find((s) => s.id === 'github' || s.name?.toLowerCase() === 'github');
+
   const renderStatIcon = (iconName) => {
     switch (iconName?.toLowerCase()) {
       case 'target':
@@ -81,7 +74,6 @@ export function AboutSection({ site, stats, sectionConfig }) {
   return (
     <section className="section-block about-section" id="about">
       <div className="section-wrap">
-        {/* Section Index & Title */}
         <div className="section-heading reveal">
           <span className="section-index">{indexLabel}</span>
           <h2>
@@ -92,51 +84,64 @@ export function AboutSection({ site, stats, sectionConfig }) {
         </div>
 
         <div className="about-layout">
-          {/* Left Column: Bio Narrative & Direct Profile Links */}
           <div className="about-main reveal">
-            <p className="large-copy">{site?.about_large_copy}</p>
-            <p className="body-copy">{site?.about_body_copy}</p>
+            {profile.image && (
+              <div className="about-profile-photo">
+                <img
+                  src={profile.image}
+                  alt={profile.name || 'Profile photo'}
+                  loading="lazy"
+                />
+              </div>
+            )}
+
+            <p className="large-copy">
+              {about.largeCopy ||
+                'I enjoy finding the signal in the noise — cleaning data, asking better questions, and turning analysis into something people can act on.'}
+            </p>
+            <p className="body-copy">
+              {about.description ||
+                'My work spans exploratory data analysis, interactive Power BI dashboards, and a Django-based billing system.'}
+            </p>
 
             <div className="about-links">
-              {site?.linkedin_url && (
-                <a href={site.linkedin_url} target="_blank" rel="noreferrer">
-                  <Linkedin size={17} /> LinkedIn <ExternalLink size={13} />
+              {linkedin?.url && (
+                <a href={linkedin.url} target="_blank" rel="noreferrer">
+                  <Linkedin size={17} /> {linkedin.name || 'LinkedIn'} <ExternalLink size={13} />
                 </a>
               )}
-              {site?.github_url && (
-                <a href={site.github_url} target="_blank" rel="noreferrer">
-                  <Github size={17} /> GitHub <ExternalLink size={13} />
+              {github?.url && (
+                <a href={github.url} target="_blank" rel="noreferrer">
+                  <Github size={17} /> {github.name || 'GitHub'} <ExternalLink size={13} />
                 </a>
               )}
-              {site?.email && (
-                <a href={`mailto:${site.email}`}>
+              {email && (
+                <a href={`mailto:${email}`}>
                   <Mail size={17} /> Email <ArrowRight size={14} />
                 </a>
               )}
             </div>
           </div>
 
-          {/* Right Column: Grid of 4 Stat / Highlight Cards */}
           <div className="stats-grid reveal">
-            {stats?.map((stat, idx) => {
-              const isAccent = stat.is_accent;
-              const hasValidNumber = Boolean(stat.number && stat.number !== '0' && stat.number.trim() !== '');
+            {stats.map((stat, idx) => {
+              const isAccent = stat.isAccent;
+              const numStr = String(stat.number || '');
+              const hasValidNumber = Boolean(numStr && numStr !== '0' && numStr.trim() !== '');
 
               return (
                 <div
                   key={stat.id || idx}
                   className={`stat-card ${isAccent ? 'stat-card-accent' : ''}`}
                 >
-                  {/* If the stat has a number (like "03" or "05+"), show big text */}
                   {hasValidNumber ? (
                     <span className="stat-number">
-                      {stat.number.replace('+', '')}
-                      {stat.number.includes('+') && <span className="stat-plus">+</span>}
+                      {numStr.replace('+', '')}
+                      {numStr.includes('+') && <span className="stat-plus">+</span>}
                     </span>
                   ) : (
-                    /* Otherwise, show a nice analytics icon */
                     <span className="stat-symbol">
-                      {renderStatIcon(stat.icon_name)}
+                      {renderStatIcon(stat.iconName)}
                     </span>
                   )}
                   <span className="stat-label">{stat.label}</span>
@@ -150,5 +155,3 @@ export function AboutSection({ site, stats, sectionConfig }) {
     </section>
   );
 }
-
-
