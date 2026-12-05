@@ -491,7 +491,7 @@ const portfolioData = {
         url: "https://linkedin.com/in/hilpatelss",
         icon: "linkedin",
         visible: true,
-        order: 1,
+        order: 6,
       },
       {
         id: "instagram",
@@ -499,7 +499,7 @@ const portfolioData = {
         url: "https://instagram.com/hilpatelss",
         icon: "instagram",
         visible: true,
-        order: 2,
+        order: 1,
       },
       {
         id: "github",
@@ -507,7 +507,7 @@ const portfolioData = {
         url: "https://github.com/hilpatelss",
         icon: "github",
         visible: true,
-        order: 3,
+        order: 7,
       },
       {
         id: "facebook",
@@ -515,7 +515,7 @@ const portfolioData = {
         url: "https://facebook.com/hilpatelss",
         icon: "facebook",
         visible: true,
-        order: 4,
+        order: 2,
       },
       {
         id: "x",
@@ -523,7 +523,7 @@ const portfolioData = {
         url: "https://x.com/hilpatelss",
         icon: "twitter",
         visible: true,
-        order: 5,
+        order: 3,
       },
       {
         id: "youtube",
@@ -531,7 +531,7 @@ const portfolioData = {
         url: "https://youtube.com/@hilpatelss",
         icon: "youtube",
         visible: true,
-        order: 6,
+        order: 10,
       },
       {
         id: "telegram",
@@ -539,7 +539,7 @@ const portfolioData = {
         url: "https://t.me/hilpatelss",
         icon: "send",
         visible: true,
-        order: 7,
+        order: 4,
       },
       {
         id: "Snapchat",
@@ -547,7 +547,7 @@ const portfolioData = {
         url: "https://snapchat.com/add/hilpatelss",
         icon: "snapchat",
         visible: true,
-        order: 8,
+        order: 5,
       },
       {
         id: "website",
@@ -555,7 +555,7 @@ const portfolioData = {
         url: "https://hilpatel.site",
         icon: "globe",
         visible: true,
-        order: 9,
+        order: 8,
       },
       {
         id: "email",
@@ -563,7 +563,7 @@ const portfolioData = {
         url: "mailto:hilpatelss@gmail.com",
         icon: "mail",
         visible: true,
-        order: 10,
+        order: 9,
       },
     ],
   },
