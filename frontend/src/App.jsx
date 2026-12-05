@@ -1,12 +1,3 @@
-/**
- * ==============================================================================
- * Main Application Orchestrator Component (App.jsx)
- * ==============================================================================
- *
- * 100% frontend-only React + Vite portfolio orchestrator powered by
- * `src/data/portfolioData.js`. Renders immediately with no API requests,
- * no backend checks, and no loading screen delays.
- */
 import React, { useEffect } from 'react';
 import portfolioData from './data/portfolioData';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -28,7 +19,6 @@ import './styles/styles.css';
 function PortfolioApp() {
   const { theme } = useTheme();
   const settings = portfolioData?.settings || {};
-  const sectionFlags = settings.sections || {};
 
   useScrollReveal(settings.enableAnimations !== false);
 
@@ -44,8 +34,6 @@ function PortfolioApp() {
     }
   }, []);
 
-  const isSectionVisible = (key) => sectionFlags[key] !== false;
-
   return (
     <div className="site-shell">
       <Navbar />
@@ -55,21 +43,21 @@ function PortfolioApp() {
 
         {settings.showTicker && portfolioData?.ticker?.length > 0 && <TickerSection />}
 
-        {isSectionVisible('about') && <AboutSection />}
+        {settings.showAbout !== false && <AboutSection />}
 
-        {isSectionVisible('projects') && <ProjectsSection />}
+        {settings.showProjects !== false && <ProjectsSection />}
 
-        {isSectionVisible('skills') && <SkillsSection />}
+        {settings.showSkills !== false && <SkillsSection />}
 
-        {isSectionVisible('education') && <EducationSection />}
+        {settings.showEducation !== false && <EducationSection />}
 
-        {isSectionVisible('experience') && <ExperienceSection />}
+        {settings.showExperience !== false && <ExperienceSection />}
 
-        {isSectionVisible('certifications') && <CertificationsSection />}
+        {settings.showCertifications !== false && <CertificationsSection />}
 
-        {isSectionVisible('achievements') && <AchievementsSection />}
+        {settings.showAchievements !== false && <AchievementsSection />}
 
-        {isSectionVisible('contact') && <ContactSection />}
+        {settings.showContact !== false && <ContactSection />}
       </main>
 
       <Footer />

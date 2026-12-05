@@ -1,13 +1,3 @@
-/**
- * ==============================================================================
- * Contact & Inquiry Section (ContactSection.jsx)
- * ==============================================================================
- *
- * 100% frontend-only contact section:
- * - Direct mailto link and social media links from portfolioData.js
- * - Email draft composer form that opens the visitor's default email client
- *   via `mailto:` (never silently discards submissions).
- */
 import React, { useState } from 'react';
 import {
   Linkedin,
@@ -25,17 +15,23 @@ export function ContactSection() {
 
   const contact = portfolioData?.contact || {};
   const socialLinks = portfolioData?.socialLinks || [];
+  const email = contact.email || '';
 
-  const email = contact.email || 'hilpatelss@gmail.com';
-  const indexLabel = contact.indexLabel || '07 / CONTACT';
-  const titleLine1 = contact.titleLine1 || 'Have a role or';
-  const titleLine2 = contact.titleLine2 || 'project in mind';
-
-  const linkedin = socialLinks.find((s) => s.id === 'linkedin' || s.name?.toLowerCase() === 'linkedin');
-  const github = socialLinks.find((s) => s.id === 'github' || s.name?.toLowerCase() === 'github');
+  const renderSocialIcon = (iconName) => {
+    switch (iconName?.toLowerCase()) {
+      case 'linkedin':
+        return <Linkedin size={18} aria-hidden="true" />;
+      case 'github':
+        return <Github size={18} aria-hidden="true" />;
+      default:
+        return <ExternalLink size={18} aria-hidden="true" />;
+    }
+  };
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (!email) return;
+
     const subject = `${contact.mailtoSubjectPrefix || 'Portfolio Inquiry from'} ${form.name.trim()}`;
     const body = [
       `Name: ${form.name.trim()}`,
@@ -53,18 +49,15 @@ export function ContactSection() {
     <section className="contact-section" id="contact">
       <div className="section-wrap contact-layout">
         <div className="contact-copy reveal">
-          <span className="section-index">{indexLabel}</span>
+          <span className="section-index">{contact.indexLabel || ''}</span>
           <h2>
-            {titleLine1}
+            {contact.titleLine1 || ''}
             <br />
-            {titleLine2}
+            {contact.titleLine2 || ''}
             <span className="accent-dot">?</span>
           </h2>
 
-          <p>
-            {contact.pitch ||
-              "I'm interested in entry-level Data Analyst opportunities and conversations about analytics, dashboards, and data-driven problem solving."}
-          </p>
+          {contact.pitch && <p>{contact.pitch}</p>}
 
           {email && (
             <a className="contact-email" href={`mailto:${email}`}>
@@ -73,26 +66,28 @@ export function ContactSection() {
           )}
 
           <div className="contact-socials">
-            {linkedin?.url && (
-              <a href={linkedin.url} target="_blank" rel="noreferrer">
-                <Linkedin size={18} /> {linkedin.name || 'LinkedIn'}
+            {socialLinks.map((social) => (
+              <a
+                key={social.id || social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {renderSocialIcon(social.icon)} {social.name}
               </a>
+            ))}
+            {contact.availabilityStatus && (
+              <span>
+                <BriefcaseBusiness size={18} aria-hidden="true" /> {contact.availabilityStatus}
+              </span>
             )}
-            {github?.url && (
-              <a href={github.url} target="_blank" rel="noreferrer">
-                <Github size={18} /> {github.name || 'GitHub'}
-              </a>
-            )}
-            <span>
-              <BriefcaseBusiness size={18} /> {contact.availabilityStatus || 'Open to entry-level roles'}
-            </span>
           </div>
         </div>
 
         <form className="contact-form reveal" onSubmit={handleSubmit}>
           <div className="form-title">
-            <span>LET&apos;S START A CONVERSATION</span>
-            <Send size={18} />
+            <span>{contact.formTitle || "LET'S START A CONVERSATION"}</span>
+            <Send size={18} aria-hidden="true" />
           </div>
 
           <label>
@@ -141,15 +136,17 @@ export function ContactSection() {
           </label>
 
           <button className="button button-primary form-submit" type="submit">
-            Send via email app <ArrowRight size={16} />
+            {contact.submitButtonText || 'Send via email app'} <ArrowRight size={16} />
           </button>
 
-          <p className="form-feedback form-note">
-            Submitting opens your default email app addressed to{' '}
-            <a href={`mailto:${email}`}>{email}</a> — no backend server required.
-          </p>
+          {email && (
+            <p className="form-feedback form-note">
+              Submitting opens your default email app addressed to{' '}
+              <a href={`mailto:${email}`}>{email}</a> — no backend server required.
+            </p>
+          )}
 
-          {mailtoOpened && (
+          {mailtoOpened && email && (
             <p className="form-feedback success" role="status">
               Your email client should open with a pre-filled draft. If it did not open, please email{' '}
               <a href={`mailto:${email}`}>{email}</a> directly.

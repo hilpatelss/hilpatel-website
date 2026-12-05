@@ -3,37 +3,24 @@
  * Central Portfolio Data Configuration (src/data/portfolioData.js)
  * ==============================================================================
  *
- * Single source of truth for all editable content on hilpatel.site.
- * Update any section below and rebuild/deploy—no backend or database required.
- *
- * Sections included:
- *  1. Profile information & personal introduction
- *  2. About me & quick stats
- *  3. Skills & technologies (plus ticker keywords)
- *  4. Projects (descriptions, images, GitHub links, live links, highlights)
- *  5. Education
- *  6. Experience
- *  7. Certifications
- *  8. Achievements / Highlights
- *  9. Social media links
- * 10. Email & contact information
- * 11. Navigation, Footer, SEO & Website display settings
+ * This is the ONLY file you need to edit to update your portfolio website.
+ * No backend, database, or component edits are required.
  */
 
 const portfolioData = {
-  // --------------------------------------------------------------------------
-  // 1. PROFILE INFORMATION, PERSONAL INTRODUCTION & RESUME
-  // --------------------------------------------------------------------------
+  // ========================
+  // PERSONAL INFORMATION
+  // ========================
   profile: {
     name: "Hil Patel",
     role: "Data Analyst",
-    siteTitle: "Hil Patel Portfolio / 2026",
+    portfolioLabel: "PORTFOLIO / 2026",
     brandMarkInitial: "H",
     brandMarkAccent: ".",
     tagline: "I turn raw data into clear insights and practical decisions.",
     intro:
       "Computer Engineering graduate with hands-on experience in data analysis, dashboard development, and business reporting. I work with Python, SQL, Excel, Power BI, and data visualization to make complex information easier to understand.",
-    // Optional profile photo path inside `public/images/` (leave empty "" if not used)
+    // Optional profile photo path inside `public/images/` (e.g. "/images/profile.jpg")
     image: "",
     // Resume PDF path in `public/resume.pdf` or an external URL (e.g. GitHub raw link)
     resume: "/resume.pdf",
@@ -47,6 +34,7 @@ const portfolioData = {
       primaryButtonText: "Explore my work",
       primaryButtonUrl: "#projects",
       secondaryButtonText: "Download resume",
+      scrollCueText: "SCROLL TO EXPLORE",
       metrics: [
         { iconName: "Code2", text: "Python · SQL · Power BI" },
         { iconName: "GraduationCap", text: "Computer Engineering · 2026" },
@@ -62,14 +50,13 @@ const portfolioData = {
     },
   },
 
-  // --------------------------------------------------------------------------
-  // 2. ABOUT ME
-  // --------------------------------------------------------------------------
+  // ========================
+  // ABOUT ME
+  // ========================
   about: {
     indexLabel: "01 / ABOUT",
     titleLine1: "Curious by nature.",
     titleLine2: "Analytical by design.",
-    title: "About Me",
     largeCopy:
       "I enjoy finding the signal in the noise — cleaning data, asking better questions, and turning analysis into something people can act on.",
     description:
@@ -107,15 +94,15 @@ const portfolioData = {
     ],
   },
 
-  // --------------------------------------------------------------------------
-  // 3. SKILLS AND TECHNOLOGIES
-  // --------------------------------------------------------------------------
+  // ========================
+  // SKILLS
+  // ========================
   skillsSection: {
     indexLabel: "03 / TOOLKIT",
     titleLine1: "Tools I use to",
     titleLine2: "find the story.",
-    terminalUser: "data_analyst",
     terminalHost: "hil@portfolio:~",
+    terminalUser: "data_analyst",
     terminalItems: [
       "analysis & cleaning",
       "business intelligence",
@@ -125,6 +112,7 @@ const portfolioData = {
     terminalStatus: "ready to explore",
     summaryNote:
       "A practical toolkit for preparing data, analysing patterns, and presenting findings clearly.",
+    emptyMessage: "No skills configured at this time.",
   },
 
   skills: [
@@ -167,17 +155,21 @@ const portfolioData = {
     "DATA CLEANING",
   ],
 
-  // --------------------------------------------------------------------------
-  // 4. PROJECTS (Descriptions, Images, GitHub Links, Live Links)
-  // --------------------------------------------------------------------------
+  // ========================
+  // PROJECTS
+  // ========================
   projectsSection: {
     indexLabel: "02 / SELECTED WORK",
     titleLine1: "Projects with a",
     titleLine2: "point of view.",
-    headingNote:
-      "Practical analytics work, from exploration to interactive reporting.",
+    headingNote: "Practical analytics work, from exploration to interactive reporting.",
+    repoButtonLabel: "View repository",
+    profileButtonLabel: "View GitHub profile",
+    liveButtonLabel: "Live demo",
+    artFooterLabel: "ANALYTICS / BUILD",
     privateRepoNote:
       "Repositories with private or pending codebases link to the GitHub profile until an individual repository URL is added.",
+    emptyMessage: "No published projects found at the moment.",
   },
 
   projects: [
@@ -188,7 +180,7 @@ const portfolioData = {
       category: "Power BI",
       description:
         "An interactive dashboard exploring smartphone usage and digital wellbeing across focus score, screen time, notifications, phone unlocks, stress, and high-risk users.",
-      // Optional screenshot path in `public/images/projects/...`
+      // Optional image path inside `public/images/projects/`
       image: "",
       githubUrl: "https://github.com/hilpatelss/Digital-Wellbeing-Dashboard",
       liveUrl: "",
@@ -241,13 +233,14 @@ const portfolioData = {
     },
   ],
 
-  // --------------------------------------------------------------------------
-  // 5. EDUCATION
-  // --------------------------------------------------------------------------
+  // ========================
+  // EDUCATION
+  // ========================
   educationSection: {
     indexLabel: "04 / EDUCATION",
     titleLine1: "Built on a foundation",
     titleLine2: "of engineering.",
+    emptyMessage: "No education history listed at this time.",
   },
 
   education: [
@@ -271,34 +264,40 @@ const portfolioData = {
     },
   ],
 
-  // --------------------------------------------------------------------------
-  // 6. EXPERIENCE
-  // --------------------------------------------------------------------------
-  // Add entries here whenever you want the Experience section to appear:
-  // {
-  //   id: "role-1",
-  //   role: "Data Analyst Intern",
-  //   company: "Company Name",
-  //   period: "2026",
-  //   detail: "Summary of responsibilities and outcomes.",
-  //   badge: "INTERNSHIP",
-  // }
+  // ========================
+  // EXPERIENCE
+  // ========================
   experienceSection: {
     indexLabel: "05 / EXPERIENCE",
     titleLine1: "Hands-on work",
     titleLine2: "and experience.",
   },
 
+  // Add entries here when ready; the section renders automatically when non-empty.
+  // Example:
+  // {
+  //   id: "exp-1",
+  //   role: "Data Analyst Intern",
+  //   company: "Company Name",
+  //   location: "Gujarat, India",
+  //   period: "2026",
+  //   detail: "Built dashboards and automated reporting pipelines.",
+  //   badge: "INTERNSHIP",
+  // }
   experience: [],
 
-  // --------------------------------------------------------------------------
-  // 7. CERTIFICATIONS
-  // --------------------------------------------------------------------------
+  // ========================
+  // CERTIFICATIONS
+  // ========================
   certificationsSection: {
     indexLabel: "05 / CERTIFICATIONS",
     titleLine1: "Learning that",
     titleLine2: "keeps moving.",
     headingNote: "Credentials listed on my resume, grouped by learning area.",
+    searchPlaceholder: "Search certifications",
+    verifyLabel: "Verify credential",
+    unverifiedLabel: "Verification link not supplied",
+    emptyMessage: "No certifications match that search. Try another term.",
     footnote:
       "Verification URLs and completion dates were not present in the supplied resume; add them when available.",
   },
@@ -322,13 +321,14 @@ const portfolioData = {
     },
   ],
 
-  // --------------------------------------------------------------------------
-  // 8. ACHIEVEMENTS / HIGHLIGHTS
-  // --------------------------------------------------------------------------
+  // ========================
+  // ACHIEVEMENTS / HIGHLIGHTS
+  // ========================
   achievementsSection: {
     indexLabel: "06 / HIGHLIGHTS",
     titleLine1: "Work that turns",
     titleLine2: "into outcomes.",
+    emptyMessage: "No achievements listed at this time.",
   },
 
   achievements: [
@@ -358,9 +358,9 @@ const portfolioData = {
     },
   ],
 
-  // --------------------------------------------------------------------------
-  // 9. SOCIAL MEDIA LINKS
-  // --------------------------------------------------------------------------
+  // ========================
+  // SOCIAL LINKS
+  // ========================
   socialLinks: [
     {
       id: "linkedin",
@@ -376,9 +376,9 @@ const portfolioData = {
     },
   ],
 
-  // --------------------------------------------------------------------------
-  // 10. EMAIL AND CONTACT INFORMATION
-  // --------------------------------------------------------------------------
+  // ========================
+  // CONTACT INFORMATION
+  // ========================
   contact: {
     indexLabel: "07 / CONTACT",
     titleLine1: "Have a role or",
@@ -387,22 +387,26 @@ const portfolioData = {
     availabilityStatus: "Open to entry-level roles",
     pitch:
       "I'm interested in entry-level Data Analyst opportunities and conversations about analytics, dashboards, and data-driven problem solving.",
+    formTitle: "LET'S START A CONVERSATION",
+    submitButtonText: "Send via email app",
     mailtoSubjectPrefix: "Portfolio Inquiry from",
   },
 
-  // --------------------------------------------------------------------------
-  // 11. NAVIGATION, FOOTER, SEO & WEBSITE DISPLAY SETTINGS
-  // --------------------------------------------------------------------------
+  // ========================
+  // NAVIGATION & FOOTER
+  // ========================
   navigation: [
-    { label: "About", url: "#about", isExternal: false },
-    { label: "Projects", url: "#projects", isExternal: false },
-    { label: "Skills", url: "#skills", isExternal: false },
-    { label: "Education", url: "#education", isExternal: false },
-    { label: "Certifications", url: "#certifications", isExternal: false },
+    { label: "About", url: "#about", sectionKey: "showAbout", isExternal: false },
+    { label: "Projects", url: "#projects", sectionKey: "showProjects", isExternal: false },
+    { label: "Skills", url: "#skills", sectionKey: "showSkills", isExternal: false },
+    { label: "Education", url: "#education", sectionKey: "showEducation", isExternal: false },
+    { label: "Certifications", url: "#certifications", sectionKey: "showCertifications", isExternal: false },
   ],
+  contactNavLabel: "Let's talk",
 
   footer: {
     tagline: "Turning questions into insights,\none dataset at a time.",
+    backToTopLabel: "BACK TO TOP",
     copyright: "© 2026 Hil Patel. Built with intention.",
     techStack: "REACT · VITE",
     location: "GUJARAT, INDIA",
@@ -414,21 +418,22 @@ const portfolioData = {
       "Portfolio of Hil Patel, Data Analyst and Computer Engineering graduate specializing in Python, SQL, Power BI, DAX, and Business Intelligence.",
   },
 
+  // ========================
+  // WEBSITE SETTINGS
+  // ========================
   settings: {
+    showAbout: true,
+    showProjects: true,
+    showSkills: true,
+    showEducation: true,
+    showExperience: true,
+    showCertifications: true,
+    showAchievements: true,
+    showContact: true,
     showResume: true,
-    enableAnimations: true,
     showTicker: false,
+    enableAnimations: true,
     theme: "system", // "system" | "dark" | "light"
-    sections: {
-      about: true,
-      projects: true,
-      skills: true,
-      education: true,
-      experience: true,
-      certifications: true,
-      achievements: true,
-      contact: true,
-    },
     design: {
       accentColor: "#2997FF",
       accent2Color: "#40A9FF",

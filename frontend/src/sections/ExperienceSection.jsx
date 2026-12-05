@@ -1,11 +1,3 @@
-/**
- * ==============================================================================
- * Experience Timeline Section (ExperienceSection.jsx)
- * ==============================================================================
- *
- * Connected to `portfolioData.experience`. Renders only when entries exist,
- * preserving the existing portfolio layout when `experience` is empty.
- */
 import React from 'react';
 import { BriefcaseBusiness } from 'lucide-react';
 import portfolioData from '../data/portfolioData';
@@ -18,19 +10,15 @@ export function ExperienceSection() {
     return null;
   }
 
-  const indexLabel = section.indexLabel || '05 / EXPERIENCE';
-  const titleLine1 = section.titleLine1 || 'Hands-on work';
-  const titleLine2 = section.titleLine2 || 'and experience.';
-
   return (
     <section className="section-block education-section" id="experience">
       <div className="section-wrap">
         <div className="section-heading reveal">
-          <span className="section-index">{indexLabel}</span>
+          <span className="section-index">{section.indexLabel || ''}</span>
           <h2>
-            {titleLine1}
+            {section.titleLine1 || ''}
             <br />
-            <span>{titleLine2}</span>
+            <span>{section.titleLine2 || ''}</span>
           </h2>
         </div>
 
@@ -38,7 +26,7 @@ export function ExperienceSection() {
           {experience.map((item, i) => (
             <article className="timeline-item reveal" key={item.id || item.role || i}>
               <div className="timeline-marker">
-                <BriefcaseBusiness size={18} />
+                <BriefcaseBusiness size={18} aria-hidden="true" />
               </div>
               <div className="timeline-year">{item.period}</div>
               <div className="timeline-content">

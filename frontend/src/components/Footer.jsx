@@ -1,11 +1,3 @@
-/**
- * ==============================================================================
- * Website Footer Component (Footer.jsx)
- * ==============================================================================
- *
- * Renders the bottom section of the portfolio with brand mark, tagline,
- * social links, back-to-top button, copyright, tech stack, and location.
- */
 import React from 'react';
 import { ExternalLink, Linkedin, Github, Mail } from 'lucide-react';
 import portfolioData from '../data/portfolioData';
@@ -33,26 +25,24 @@ export function Footer() {
         <div className="footer-top">
           <a className="brand" href="#home">
             <span className="brand-mark">
-              {profile.brandMarkInitial || 'H'}
-              <span>{profile.brandMarkAccent || '.'}</span>
+              {profile.brandMarkInitial || ''}
+              <span>{profile.brandMarkAccent || ''}</span>
             </span>
             <span className="brand-name">
-              {(profile.name || 'HIL PATEL').toUpperCase()}{' '}
-              <small>{(profile.role || 'DATA ANALYST').toUpperCase()} / 2026</small>
+              {(profile.name || '').toUpperCase()}{' '}
+              <small>{(profile.role || '').toUpperCase()} / 2026</small>
             </span>
           </a>
 
-          <p style={{ whiteSpace: 'pre-line' }}>
-            {footer.tagline || 'Turning questions into insights,\none dataset at a time.'}
-          </p>
+          {footer.tagline && <p style={{ whiteSpace: 'pre-line' }}>{footer.tagline}</p>}
 
           <a className="back-top" href="#home">
-            BACK TO TOP <ExternalLink size={14} />
+            {footer.backToTopLabel || 'BACK TO TOP'} <ExternalLink size={14} />
           </a>
         </div>
 
         <div className="footer-bottom">
-          <span>{footer.copyright || '© 2026 Hil Patel. Built with intention.'}</span>
+          {footer.copyright && <span>{footer.copyright}</span>}
 
           {(socialLinks.length > 0 || contactEmail) && (
             <div className="footer-socials" aria-label="Social links">
@@ -74,8 +64,8 @@ export function Footer() {
             </div>
           )}
 
-          <span>{footer.techStack || 'REACT · VITE'}</span>
-          <span>{footer.location || 'GUJARAT, INDIA'}</span>
+          {footer.techStack && <span>{footer.techStack}</span>}
+          {footer.location && <span>{footer.location}</span>}
         </div>
       </div>
     </footer>

@@ -1,8 +1,3 @@
-/**
- * ==============================================================================
- * Hero Landing Section (HeroSection.jsx)
- * ==============================================================================
- */
 import React from 'react';
 import {
   ArrowRight,
@@ -17,19 +12,29 @@ import portfolioData from '../data/portfolioData';
 export function HeroSection() {
   const profile = portfolioData?.profile || {};
   const hero = profile.hero || {};
-  const showResume = portfolioData?.settings?.showResume !== false;
-  const resumeUrl = profile.resume || '/resume.pdf';
+  const settings = portfolioData?.settings || {};
+  const showResume = settings.showResume !== false && Boolean(profile.resume);
   const heroMetrics = hero.metrics || [];
   const visual = hero.visual || {};
-  const footSteps = visual.footSteps || ['EXPLORATION', 'MODELLING', 'STORYTELLING'];
+  const footSteps = visual.footSteps || [];
+  const scrollTarget =
+    settings.showAbout !== false
+      ? '#about'
+      : settings.showProjects !== false
+      ? '#projects'
+      : settings.showSkills !== false
+      ? '#skills'
+      : settings.showContact !== false
+      ? '#contact'
+      : '#home';
 
   const renderIcon = (iconName) => {
     switch (iconName?.toLowerCase()) {
       case 'graduationcap':
-        return <GraduationCap size={16} />;
+        return <GraduationCap size={16} aria-hidden="true" />;
       case 'code2':
       default:
-        return <Code2 size={15} />;
+        return <Code2 size={15} aria-hidden="true" />;
     }
   };
 
@@ -37,39 +42,38 @@ export function HeroSection() {
     <section className="hero-section" id="home">
       <div className="hero section-wrap">
         <div className="hero-copy reveal">
-          <div className="eyebrow">
-            <span className="status-dot" /> {hero.eyebrow || 'OPEN TO ENTRY-LEVEL OPPORTUNITIES'}
-          </div>
+          {hero.eyebrow && (
+            <div className="eyebrow">
+              <span className="status-dot" /> {hero.eyebrow}
+            </div>
+          )}
 
-          <p className="hero-kicker">
-            {hero.kicker || 'DATA ANALYTICS · BUSINESS INTELLIGENCE · PYTHON'}
-          </p>
+          {hero.kicker && <p className="hero-kicker">{hero.kicker}</p>}
 
           <h1>
-            {hero.greeting || "Hi, I'm Hil."}
+            {hero.greeting || ''}
             <br />
-            <span>{hero.headlineLine1 || 'I make data'}</span>
+            <span>{hero.headlineLine1 || ''}</span>
             <br />
-            {hero.headlineLine2 || 'make sense'}
+            {hero.headlineLine2 || ''}
             <span className="accent-dot">.</span>
           </h1>
 
-          <p className="hero-description">
-            {profile.intro ||
-              'Computer Engineering graduate with hands-on experience in data analysis, dashboard development, and business reporting.'}
-          </p>
+          {profile.intro && <p className="hero-description">{profile.intro}</p>}
 
           <div className="hero-buttons">
-            <a
-              className="button button-primary"
-              href={hero.primaryButtonUrl || '#projects'}
-            >
-              {hero.primaryButtonText || 'Explore my work'} <ArrowRight size={17} />
-            </a>
+            {hero.primaryButtonText && (
+              <a
+                className="button button-primary"
+                href={hero.primaryButtonUrl || '#projects'}
+              >
+                {hero.primaryButtonText} <ArrowRight size={17} />
+              </a>
+            )}
             {showResume && (
               <a
                 className="button button-secondary"
-                href={resumeUrl}
+                href={profile.resume}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -78,36 +82,27 @@ export function HeroSection() {
             )}
           </div>
 
-          <div className="hero-meta">
-            {heroMetrics.length > 0 ? (
-              heroMetrics.map((metric, idx) => (
+          {heroMetrics.length > 0 && (
+            <div className="hero-meta">
+              {heroMetrics.map((metric, idx) => (
                 <span key={idx}>
                   <span className="meta-icon">{renderIcon(metric.iconName)}</span>{' '}
                   {metric.text}
                 </span>
-              ))
-            ) : (
-              <>
-                <span>
-                  <span className="meta-icon"><Code2 size={15} /></span> Python · SQL · Power BI
-                </span>
-                <span>
-                  <span className="meta-icon"><GraduationCap size={16} /></span> Computer Engineering · 2026
-                </span>
-              </>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="hero-visual reveal">
           <div className="visual-top">
-            <span>{visual.topTag || 'INSIGHT / 001'}</span>
+            <span>{visual.topTag || ''}</span>
             <span className="live-pill">
-              <i /> {visual.modeLabel || 'ANALYTICS MODE'}
+              <i /> {visual.modeLabel || ''}
             </span>
           </div>
           <div className="visual-grid">
-            <div className="visual-label">{visual.chartLabel || 'DATA → INSIGHT'}</div>
+            <div className="visual-label">{visual.chartLabel || ''}</div>
             <div className="chart-area">
               <div className="chart-y">
                 <span>100</span>
@@ -148,18 +143,20 @@ export function HeroSection() {
                 </svg>
               </div>
             </div>
-            <div className="chart-foot">
-              {footSteps.map((step) => (
-                <span key={step}>{step}</span>
-              ))}
-            </div>
+            {footSteps.length > 0 && (
+              <div className="chart-foot">
+                {footSteps.map((step) => (
+                  <span key={step}>{step}</span>
+                ))}
+              </div>
+            )}
             <div className="visual-bottom">
               <div>
-                <small>{visual.approachLabel || 'CORE APPROACH'}</small>
-                <strong>{visual.approachTitle || 'Curiosity → Clarity'}</strong>
+                <small>{visual.approachLabel || ''}</small>
+                <strong>{visual.approachTitle || ''}</strong>
               </div>
               <div className="visual-stamp">
-                <Sparkles size={20} />
+                <Sparkles size={20} aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -167,8 +164,8 @@ export function HeroSection() {
           <div className="hero-orbit orbit-two" />
         </div>
 
-        <a className="scroll-cue" href="#about">
-          <span>SCROLL TO EXPLORE</span>
+        <a className="scroll-cue" href={scrollTarget}>
+          <span>{hero.scrollCueText || 'SCROLL TO EXPLORE'}</span>
           <ChevronDown size={15} />
         </a>
       </div>

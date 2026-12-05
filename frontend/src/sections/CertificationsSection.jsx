@@ -1,8 +1,3 @@
-/**
- * ==============================================================================
- * Professional Certifications Section (CertificationsSection.jsx)
- * ==============================================================================
- */
 import React, { useState, useMemo } from 'react';
 import { Award, Search, ArrowDownRight, ExternalLink } from 'lucide-react';
 import portfolioData from '../data/portfolioData';
@@ -14,37 +9,44 @@ export function CertificationsSection() {
   const section = portfolioData?.certificationsSection || {};
   const certifications = portfolioData?.certifications || [];
 
-  const indexLabel = section.indexLabel || '05 / CERTIFICATIONS';
-  const titleLine1 = section.titleLine1 || 'Learning that';
-  const titleLine2 = section.titleLine2 || 'keeps moving.';
-  const headingNote =
-    section.headingNote || 'Credentials listed on my resume, grouped by learning area.';
-
   const categories = useMemo(() => {
-    const list = certifications.map((c) => c.category).filter(Boolean);
-    return ['All', ...Array.from(new Set(list))];
+    const seen = new Set();
+    const unique = [];
+    for (const cert of certifications) {
+      const cat = cert.category?.trim();
+      if (cat && !seen.has(cat.toLowerCase())) {
+        seen.add(cat.toLowerCase());
+        unique.push(cat);
+      }
+    }
+    return ['All', ...unique];
   }, [certifications]);
 
   const visibleCerts = useMemo(() => {
+    const query = certSearch.trim().toLowerCase();
     return certifications.filter((c) => {
-      const matchesCategory = certFilter === 'All' || c.category === certFilter;
-      const searchTarget = `${c.title} ${c.issuer} ${c.category || ''}`.toLowerCase();
-      const matchesSearch = searchTarget.includes(certSearch.toLowerCase());
+      const cat = c.category?.trim() || '';
+      const matchesCategory =
+        certFilter === 'All' || cat.toLowerCase() === certFilter.toLowerCase();
+      const searchTarget = `${c.title || ''} ${c.issuer || ''} ${cat}`.toLowerCase();
+      const matchesSearch = !query || searchTarget.includes(query);
       return matchesCategory && matchesSearch;
     });
   }, [certifications, certFilter, certSearch]);
+
+  const hasActiveFilters = certFilter !== 'All' || certSearch.trim() !== '';
 
   return (
     <section className="section-block cert-section" id="certifications">
       <div className="section-wrap">
         <div className="section-heading reveal">
-          <span className="section-index">{indexLabel}</span>
+          <span className="section-index">{section.indexLabel || ''}</span>
           <h2>
-            {titleLine1}
+            {section.titleLine1 || ''}
             <br />
-            <span>{titleLine2}</span>
+            <span>{section.titleLine2 || ''}</span>
           </h2>
-          {headingNote && <p className="heading-note">{headingNote}</p>}
+          {section.headingNote && <p className="heading-note">{section.headingNote}</p>}
         </div>
 
         <div className="cert-controls reveal">
@@ -55,6 +57,7 @@ export function CertificationsSection() {
                 key={c}
                 className={certFilter === c ? 'active' : ''}
                 onClick={() => setCertFilter(c)}
+                aria-pressed={certFilter === c}
               >
                 {c}
               </button>
@@ -62,12 +65,12 @@ export function CertificationsSection() {
           </div>
 
           <label className="cert-search">
-            <Search size={16} />
+            <Search size={16} aria-hidden="true" />
             <input
               value={certSearch}
               onChange={(e) => setCertSearch(e.target.value)}
-              placeholder="Search certifications"
-              aria-label="Search certifications"
+              placeholder={section.searchPlaceholder || 'Search certifications'}
+              aria-label={section.searchPlaceholder || 'Search certifications'}
             />
           </label>
         </div>
@@ -77,32 +80,34 @@ export function CertificationsSection() {
             <article className="cert-card reveal" key={c.id || c.title}>
               <div className="cert-card-top">
                 <span className="cert-icon">
-                  <Award size={21} />
+                  <Award size={21} aria-hidden="true" />
                 </span>
-                <span className="cert-status">
-                  <i /> {c.status || 'RESUME LISTED'}
-                </span>
+                {c.status && (
+                  <span className="cert-status">
+                    <i /> {c.status}
+                  </span>
+                )}
               </div>
 
-              <span className="cert-category">{c.category}</span>
+              {c.category && <span className="cert-category">{c.category}</span>}
               <h3>{c.title}</h3>
-              <p>{c.issuer}</p>
+              {c.issuer && <p>{c.issuer}</p>}
 
               <div className="cert-card-bottom">
                 {c.credentialUrl ? (
                   <a
                     href={c.credentialUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--accent)' }}
                   >
-                    Verify credential <ExternalLink size={12} />
+                    {section.verifyLabel || 'Verify credential'} <ExternalLink size={12} />
                   </a>
                 ) : (
-                  <span>Verification link not supplied</span>
+                  <span>{section.unverifiedLabel || ''}</span>
                 )}
 
-                <span className="cert-arrow">
+                <span className="cert-arrow" aria-hidden="true">
                   <ArrowDownRight size={17} />
                 </span>
               </div>
@@ -112,7 +117,19 @@ export function CertificationsSection() {
 
         {visibleCerts.length === 0 && (
           <div className="empty-state">
-            No certifications match that search. Try another term.
+            <p>{section.emptyMessage || 'No certifications found.'}</p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="reset-filter-btn"
+                onClick={() => {
+                  setCertFilter('All');
+                  setCertSearch('');
+                }}
+              >
+                Reset filters
+              </button>
+            )}
           </div>
         )}
 

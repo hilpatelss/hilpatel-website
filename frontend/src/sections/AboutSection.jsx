@@ -1,8 +1,3 @@
-/**
- * ==============================================================================
- * About Section Component (AboutSection.jsx)
- * ==============================================================================
- */
 import React from 'react';
 import {
   Linkedin,
@@ -32,42 +27,46 @@ export function AboutSection() {
   const email = portfolioData?.contact?.email || '';
   const stats = about.stats || [];
 
-  const indexLabel = about.indexLabel || '01 / ABOUT';
-  const titleLine1 = about.titleLine1 || 'Curious by nature.';
-  const titleLine2 = about.titleLine2 || 'Analytical by design.';
-
-  const linkedin = socialLinks.find((s) => s.id === 'linkedin' || s.name?.toLowerCase() === 'linkedin');
-  const github = socialLinks.find((s) => s.id === 'github' || s.name?.toLowerCase() === 'github');
+  const renderSocialIcon = (iconName) => {
+    switch (iconName?.toLowerCase()) {
+      case 'linkedin':
+        return <Linkedin size={17} aria-hidden="true" />;
+      case 'github':
+        return <Github size={17} aria-hidden="true" />;
+      default:
+        return <ExternalLink size={17} aria-hidden="true" />;
+    }
+  };
 
   const renderStatIcon = (iconName) => {
     switch (iconName?.toLowerCase()) {
       case 'target':
-        return <Target size={28} />;
+        return <Target size={28} aria-hidden="true" />;
       case 'sparkles':
-        return <Sparkles size={28} />;
+        return <Sparkles size={28} aria-hidden="true" />;
       case 'barchart3':
       case 'barchart':
-        return <BarChart3 size={28} />;
+        return <BarChart3 size={28} aria-hidden="true" />;
       case 'trendingup':
-        return <TrendingUp size={28} />;
+        return <TrendingUp size={28} aria-hidden="true" />;
       case 'database':
-        return <Database size={28} />;
+        return <Database size={28} aria-hidden="true" />;
       case 'award':
-        return <Award size={28} />;
+        return <Award size={28} aria-hidden="true" />;
       case 'zap':
-        return <Zap size={28} />;
+        return <Zap size={28} aria-hidden="true" />;
       case 'piechart':
-        return <PieChart size={28} />;
+        return <PieChart size={28} aria-hidden="true" />;
       case 'brain':
-        return <Brain size={28} />;
+        return <Brain size={28} aria-hidden="true" />;
       case 'code2':
       case 'code':
-        return <Code2 size={28} />;
+        return <Code2 size={28} aria-hidden="true" />;
       case 'briefcase':
-        return <Briefcase size={28} />;
+        return <Briefcase size={28} aria-hidden="true" />;
       case 'chartnoaxescombined':
       default:
-        return <ChartNoAxesCombined size={28} />;
+        return <ChartNoAxesCombined size={28} aria-hidden="true" />;
     }
   };
 
@@ -75,11 +74,11 @@ export function AboutSection() {
     <section className="section-block about-section" id="about">
       <div className="section-wrap">
         <div className="section-heading reveal">
-          <span className="section-index">{indexLabel}</span>
+          <span className="section-index">{about.indexLabel || ''}</span>
           <h2>
-            {titleLine1}
+            {about.titleLine1 || ''}
             <br />
-            <span>{titleLine2}</span>
+            <span>{about.titleLine2 || ''}</span>
           </h2>
         </div>
 
@@ -95,29 +94,23 @@ export function AboutSection() {
               </div>
             )}
 
-            <p className="large-copy">
-              {about.largeCopy ||
-                'I enjoy finding the signal in the noise — cleaning data, asking better questions, and turning analysis into something people can act on.'}
-            </p>
-            <p className="body-copy">
-              {about.description ||
-                'My work spans exploratory data analysis, interactive Power BI dashboards, and a Django-based billing system.'}
-            </p>
+            {about.largeCopy && <p className="large-copy">{about.largeCopy}</p>}
+            {about.description && <p className="body-copy">{about.description}</p>}
 
             <div className="about-links">
-              {linkedin?.url && (
-                <a href={linkedin.url} target="_blank" rel="noreferrer">
-                  <Linkedin size={17} /> {linkedin.name || 'LinkedIn'} <ExternalLink size={13} />
+              {socialLinks.map((social) => (
+                <a
+                  key={social.id || social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {renderSocialIcon(social.icon)} {social.name} <ExternalLink size={13} />
                 </a>
-              )}
-              {github?.url && (
-                <a href={github.url} target="_blank" rel="noreferrer">
-                  <Github size={17} /> {github.name || 'GitHub'} <ExternalLink size={13} />
-                </a>
-              )}
+              ))}
               {email && (
                 <a href={`mailto:${email}`}>
-                  <Mail size={17} /> Email <ArrowRight size={14} />
+                  <Mail size={17} aria-hidden="true" /> Email <ArrowRight size={14} />
                 </a>
               )}
             </div>
