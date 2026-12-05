@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Award, Search, ArrowDownRight, ExternalLink } from 'lucide-react';
+import { Award, Search, ArrowDownRight, ArrowUpRight, ExternalLink } from 'lucide-react';
 import portfolioData from '../data/portfolioData';
 
 export function CertificationsSection() {
@@ -75,44 +75,51 @@ export function CertificationsSection() {
           </label>
         </div>
 
-        <div className="cert-grid">
-          {visibleCerts.map((c) => (
-            <article className="cert-card reveal" key={c.id || c.title}>
-              <div className="cert-card-top">
-                <span className="cert-icon">
-                  <Award size={21} aria-hidden="true" />
-                </span>
-                {c.status && (
-                  <span className="cert-status">
-                    <i /> {c.status}
+        <div className="cert-grid reveal">
+          {visibleCerts.map((c) => {
+            const linkUrl = (c.credentialUrl || c.url || c.certificateFile || '').trim();
+
+            return (
+              <article
+                className={`cert-card ${linkUrl ? 'cert-card-clickable' : ''}`}
+                key={c.id || c.title}
+              >
+                <div className="cert-card-top">
+                  <span className="cert-icon">
+                    <Award size={21} aria-hidden="true" />
                   </span>
-                )}
-              </div>
+                  {c.status && (
+                    <span className="cert-status">
+                      <i /> {c.status}
+                    </span>
+                  )}
+                </div>
 
-              {c.category && <span className="cert-category">{c.category}</span>}
-              <h3>{c.title}</h3>
-              {c.issuer && <p>{c.issuer}</p>}
+                {c.category && <span className="cert-category">{c.category}</span>}
+                <h3>{c.title}</h3>
+                {c.issuer && <p>{c.issuer}</p>}
 
-              <div className="cert-card-bottom">
-                {c.credentialUrl ? (
-                  <a
-                    href={c.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--accent)' }}
-                  >
-                    {section.verifyLabel || 'Verify credential'} <ExternalLink size={12} />
-                  </a>
-                ) : (
-                  <span>{section.unverifiedLabel || ''}</span>
-                )}
+                <div className="cert-card-bottom">
+                  {linkUrl ? (
+                    <a
+                      href={linkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cert-verify-link card-stretched-link"
+                    >
+                      {section.verifyLabel || 'Verify credential'} <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <span>{section.unverifiedLabel || ''}</span>
+                  )}
 
-                <span className="cert-arrow" aria-hidden="true">
-                  <ArrowDownRight size={17} />
-                </span>
-              </div>
-            </article>
-          ))}
+                  <span className="cert-arrow" aria-hidden="true">
+                    {linkUrl ? <ArrowUpRight size={17} /> : <ArrowDownRight size={17} />}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         {visibleCerts.length === 0 && (

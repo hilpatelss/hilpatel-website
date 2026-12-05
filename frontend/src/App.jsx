@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import portfolioData from './data/portfolioData';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { useScrollReveal, applyDesignTokens } from './hooks/useScrollReveal';
@@ -14,19 +14,18 @@ import { ExperienceSection } from './sections/ExperienceSection';
 import { CertificationsSection } from './sections/CertificationsSection';
 import { AchievementsSection } from './sections/AchievementsSection';
 import { ContactSection } from './sections/ContactSection';
+import { SocialPage } from './pages/SocialPage';
 import './styles/styles.css';
 
-function PortfolioApp() {
-  const { theme } = useTheme();
+function isSocialRoute(pathname = '') {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/social';
+}
+
+function PortfolioHome({ onNavigate }) {
   const settings = portfolioData?.settings || {};
 
   useScrollReveal(settings.enableAnimations !== false);
-
-  useEffect(() => {
-    if (settings.design) {
-      applyDesignTokens(settings.design, theme);
-    }
-  }, [theme, settings.design]);
 
   useEffect(() => {
     if (portfolioData?.seo?.title) {
@@ -36,7 +35,7 @@ function PortfolioApp() {
 
   return (
     <div className="site-shell">
-      <Navbar />
+      <Navbar onNavigate={onNavigate} />
 
       <main>
         <HeroSection />
@@ -57,18 +56,56 @@ function PortfolioApp() {
 
         {settings.showAchievements !== false && <AchievementsSection />}
 
-        {settings.showContact !== false && <ContactSection />}
+        {settings.showContact !== false && <ContactSection onNavigate={onNavigate} />}
       </main>
 
-      <Footer />
+      <Footer onNavigate={onNavigate} />
     </div>
   );
 }
 
-export function App() {
+function PortfolioApp({ initialPath }) {
+  const { theme } = useTheme();
+  const settings = portfolioData?.settings || {};
+
+  const [pathname, setPathname] = useState(() => {
+    if (initialPath) return initialPath;
+    return typeof window !== 'undefined' ? window.location.pathname : '/';
+  });
+
+  useEffect(() => {
+    if (settings.design) {
+      applyDesignTokens(settings.design, theme);
+    }
+  }, [theme, settings.design]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handlePopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = useCallback((to) => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname !== to) {
+      window.history.pushState({}, '', to);
+      setPathname(to);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  if (isSocialRoute(pathname)) {
+    return <SocialPage onNavigate={navigate} />;
+  }
+
+  return <PortfolioHome onNavigate={navigate} />;
+}
+
+export function App({ initialPath } = {}) {
   return (
     <ThemeProvider>
-      <PortfolioApp />
+      <PortfolioApp initialPath={initialPath} />
     </ThemeProvider>
   );
 }

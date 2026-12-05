@@ -6,16 +6,17 @@
 import { useEffect } from 'react';
 
 /**
- * Observes `.reveal` elements and adds `.is-visible` when they enter the viewport.
- * Respects `enableAnimations` so disabling animations reveals all sections immediately.
+ * Observes `.reveal` elements (including dynamically added ones) and adds
+ * `.is-visible` when they enter the viewport.
  */
 export function useScrollReveal(enableAnimations = true) {
   useEffect(() => {
-    const elements = document.querySelectorAll('.reveal');
-    if (!elements.length) return;
+    const revealImmediately = () => {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
+    };
 
     if (!enableAnimations || typeof IntersectionObserver === 'undefined') {
-      elements.forEach((el) => el.classList.add('is-visible'));
+      revealImmediately();
       return;
     }
 
@@ -31,8 +32,24 @@ export function useScrollReveal(enableAnimations = true) {
       { threshold: 0.12 }
     );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const observeAll = () => {
+      document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => observer.observe(el));
+    };
+
+    observeAll();
+
+    let mutationObserver;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      mutationObserver = new MutationObserver(() => {
+        observeAll();
+      });
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      observer.disconnect();
+      if (mutationObserver) mutationObserver.disconnect();
+    };
   }, [enableAnimations]);
 }
 

@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Download, Sun, Moon, Menu, X, ArrowDownRight } from 'lucide-react';
+import { Download, Menu, X, ArrowDownRight } from 'lucide-react';
 import portfolioData from '../data/portfolioData';
-import { useTheme } from '../context/ThemeContext';
+import { ThemeToggle } from './ThemeToggle';
 
-export function Navbar() {
+export function Navbar({ onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef(null);
-  const { theme, toggleTheme } = useTheme();
 
   const profile = portfolioData?.profile || {};
   const settings = portfolioData?.settings || {};
@@ -66,7 +65,22 @@ export function Navbar() {
             href={item.url}
             target={item.isExternal ? '_blank' : undefined}
             rel={item.isExternal ? 'noopener noreferrer' : undefined}
-            onClick={() => setMenuOpen(false)}
+            onClick={(e) => {
+              setMenuOpen(false);
+              if (
+                !item.isExternal &&
+                item.url?.startsWith('/') &&
+                onNavigate &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                onNavigate(item.url);
+              }
+            }}
           >
             {item.label}
           </a>
@@ -83,15 +97,7 @@ export function Navbar() {
       </nav>
 
       <div className="top-actions">
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-        >
-          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-        </button>
+        <ThemeToggle className="theme-toggle" />
 
         {showResume && (
           <a

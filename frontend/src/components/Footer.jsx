@@ -1,12 +1,13 @@
 import React from 'react';
-import { ExternalLink, Linkedin, Github, Mail } from 'lucide-react';
+import { ExternalLink, Linkedin, Github, Mail, Share2 } from 'lucide-react';
 import portfolioData from '../data/portfolioData';
 
-export function Footer() {
+export function Footer({ onNavigate }) {
   const profile = portfolioData?.profile || {};
   const footer = portfolioData?.footer || {};
   const socialLinks = portfolioData?.socialLinks || [];
   const contactEmail = portfolioData?.contact?.email || '';
+  const socialPageLabel = portfolioData?.socialPageLinkLabel || 'Social Profile';
 
   const renderSocialIcon = (iconName) => {
     switch (iconName?.toLowerCase()) {
@@ -16,6 +17,20 @@ export function Footer() {
         return <Github size={14} aria-hidden="true" />;
       default:
         return <ExternalLink size={14} aria-hidden="true" />;
+    }
+  };
+
+  const handleSocialPageClick = (e) => {
+    if (
+      onNavigate &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      e.button === 0
+    ) {
+      e.preventDefault();
+      onNavigate('/social/');
     }
   };
 
@@ -56,6 +71,9 @@ export function Footer() {
                   {renderSocialIcon(social.icon)} {social.name}
                 </a>
               ))}
+              <a href="/social/" onClick={handleSocialPageClick}>
+                <Share2 size={14} aria-hidden="true" /> {socialPageLabel}
+              </a>
               {contactEmail && (
                 <a href={`mailto:${contactEmail}`}>
                   <Mail size={14} aria-hidden="true" /> Email

@@ -53,7 +53,10 @@ export function ProjectsSection() {
                 : (section.profileButtonLabel || 'View GitHub profile');
 
               return (
-                <article className="project-card reveal" key={p.id || p.number || i}>
+                <article
+                  className={`project-card reveal ${repoUrl ? 'project-card-clickable' : ''}`}
+                  key={p.id || p.number || i}
+                >
                   <div className="project-number">{p.number || `0${i + 1}`}</div>
 
                   <div className="project-content">
@@ -83,7 +86,7 @@ export function ProjectsSection() {
                     <div className="project-links-row">
                       {repoUrl && (
                         <a
-                          className="text-link"
+                          className="text-link card-stretched-link"
                           href={repoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -94,7 +97,7 @@ export function ProjectsSection() {
 
                       {p.liveUrl && (
                         <a
-                          className="text-link"
+                          className="text-link card-secondary-link"
                           href={p.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -116,7 +119,7 @@ export function ProjectsSection() {
                     </div>
 
                     <div className="art-footer">
-                      <span>{section.artFooterLabel || 'ANALYTICS / BUILD'}</span>
+                      <span>{p.artFooterLabel || section.artFooterLabel || 'ANALYTICS / BUILD'}</span>
                       <span>↗</span>
                     </div>
                   </div>
